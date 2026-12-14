@@ -2111,6 +2111,9 @@
       .le-fixed-attr-row .fa-kind { flex: 0 0 auto; }
       .le-fixed-attr-row .fa-options { flex: 1.5; min-width: 0; }
       .le-icon-btn { cursor: pointer; background: none; border: none; color: var(--secondary-text-color); font-size: 18px; padding: 4px; flex: 0 0 auto; }
+      /* ha-formfield was removed from Home Assistant in 2026.12; without it the switch labels vanished. */
+      .le-formfield { display: flex; align-items: center; gap: 12px; min-height: 40px; cursor: pointer; }
+      .le-formfield span { flex: 1; }
       button.le-btn { padding: 8px 14px; border-radius: 6px; border: none; cursor: pointer; background: var(--primary-color); color: var(--text-primary-color, #fff); font: inherit; align-self: flex-start; }
       button.le-btn.secondary { background: var(--secondary-background-color); color: var(--primary-text-color); }
     </style>
@@ -2146,9 +2149,10 @@
     const cfg = normalizeDateFormat(config.date_format);
     return css`
       <div class="le-editor-label">${t("editor_date_format")}</div>
-      <ha-formfield label="${t("date_format_show_weekday")}">
+      <label class="le-formfield">
         <ha-switch id="date_format_weekday" ${cfg.weekday ? "checked" : ""}></ha-switch>
-      </ha-formfield>
+        <span>${t("date_format_show_weekday")}</span>
+      </label>
       ${renderEditorSelect(
         "date_format_month",
         t("date_format_month_label"),
@@ -2167,9 +2171,10 @@
         ],
         cfg.order
       )}
-      <ha-formfield label="${t("date_format_show_year")}">
+      <label class="le-formfield">
         <ha-switch id="date_format_year" ${cfg.year ? "checked" : ""}></ha-switch>
-      </ha-formfield>
+        <span>${t("date_format_show_year")}</span>
+      </label>
     `;
   }
 
@@ -2203,9 +2208,10 @@
         ${["birthday", "anniversary", "deceased"]
           .map(
             (ty) => css`
-              <ha-formfield label="${eventTypeLabel(ty)}">
+              <label class="le-formfield">
                 <ha-checkbox data-type="${ty}" ${selected.includes(ty) ? "checked" : ""}></ha-checkbox>
-              </ha-formfield>
+                <span>${eventTypeLabel(ty)}</span>
+              </label>
             `
           )
           .join("")}
@@ -2719,15 +2725,18 @@
         <div class="le-editor">
           ${renderEditorField("title", t("editor_title"), this._config.title ?? "")}
           ${renderEditorField("days_ahead", t("editor_days_ahead"), this._config.days_ahead ?? 14, 'type="number" min="1"')}
-          <ha-formfield label="${t("editor_show_icon")}">
+          <label class="le-formfield">
             <ha-switch id="show_icon" ${this._config.show_icon !== false ? "checked" : ""}></ha-switch>
-          </ha-formfield>
-          <ha-formfield label="${t("editor_collapsible")}">
+            <span>${t("editor_show_icon")}</span>
+          </label>
+          <label class="le-formfield">
             <ha-switch id="collapsible" ${this._config.collapsible ? "checked" : ""}></ha-switch>
-          </ha-formfield>
-          <ha-formfield label="${t("editor_show_parent_phone")}">
+            <span>${t("editor_collapsible")}</span>
+          </label>
+          <label class="le-formfield">
             <ha-switch id="show_parent_phone" ${this._config.show_parent_phone ? "checked" : ""}></ha-switch>
-          </ha-formfield>
+            <span>${t("editor_show_parent_phone")}</span>
+          </label>
           ${renderDateFormatFields(this._config)}
           ${renderEventTypeCheckboxes(this._config.event_types)}
         </div>
@@ -2989,12 +2998,14 @@
         <div class="le-editor">
           ${renderEditorField("title", t("editor_title"), this._config.title ?? "")}
           ${renderEditorField("columns", t("editor_columns"), this._config.columns ?? 3, 'type="number" min="1" max="6"')}
-          <ha-formfield label="${t("editor_collapsible")}">
+          <label class="le-formfield">
             <ha-switch id="collapsible" ${this._config.collapsible ? "checked" : ""}></ha-switch>
-          </ha-formfield>
-          <ha-formfield label="${t("editor_show_parent_phone")}">
+            <span>${t("editor_collapsible")}</span>
+          </label>
+          <label class="le-formfield">
             <ha-switch id="show_parent_phone" ${this._config.show_parent_phone ? "checked" : ""}></ha-switch>
-          </ha-formfield>
+            <span>${t("editor_show_parent_phone")}</span>
+          </label>
           ${renderDateFormatFields(this._config)}
           ${renderEventTypeCheckboxes(this._config.event_types)}
         </div>
@@ -3594,9 +3605,10 @@
             ],
             this._config.display_mode || "full"
           )}
-          <ha-formfield label="${t("editor_collapsible")}">
+          <label class="le-formfield">
             <ha-switch id="collapsible" ${this._config.collapsible ? "checked" : ""}></ha-switch>
-          </ha-formfield>
+            <span>${t("editor_collapsible")}</span>
+          </label>
           ${renderDateFormatFields(this._config)}
           ${renderEventTypeCheckboxes(this._config.event_types)}
           <div class="le-editor-label">${t("fixed_attrs_section_title")}</div>
