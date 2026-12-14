@@ -47,7 +47,7 @@
   // Bump alongside manifest.json's version. Check this in the browser
   // console after an update to confirm the fresh file actually loaded,
   // rather than a stale cached copy - see CHANGELOG 1.0.0-beta.4.
-  console.info("Life Events cards: v1.0.3 loaded");
+  console.info("Life Events cards: v1.0.4-beta.1 loaded");
 
   // HA's frontend installs a scoped-custom-element-registry polyfill during boot, replacing
   // window.customElements. When this resource module evaluates before that swap (a cold-load
@@ -2120,7 +2120,7 @@
     return css`
       <div class="le-editor-field">
         <label for="${id}">${label}</label>
-        <input id="${id}" value="${value}" ${extraAttrs || ""} />
+        <input id="${id}" value="${escapeAttr(value)}" ${extraAttrs || ""} />
       </div>
     `;
   }
@@ -2178,15 +2178,21 @@
   // field changing, so a single-field edit never has to know (or clobber)
   // the other three.
   function bindDateFormatFields(el, config, updateFn) {
-    const cfg = normalizeDateFormat(config.date_format);
+    // `let`, and updated on every change: the editor does not re-render on its own config
+    // echo, so a frozen copy made the second edit in one session undo the first.
+    let cfg = normalizeDateFormat(config.date_format);
+    const send = (patch) => {
+      cfg = { ...cfg, ...patch };
+      updateFn({ date_format: { ...cfg } });
+    };
     const weekdayEl = el.querySelector("#date_format_weekday");
-    if (weekdayEl) weekdayEl.addEventListener("change", (e) => updateFn({ date_format: { ...cfg, weekday: e.target.checked } }));
+    if (weekdayEl) weekdayEl.addEventListener("change", (e) => send({ weekday: e.target.checked }));
     const monthEl = el.querySelector("#date_format_month");
-    if (monthEl) monthEl.addEventListener("change", (e) => updateFn({ date_format: { ...cfg, month: e.target.value } }));
+    if (monthEl) monthEl.addEventListener("change", (e) => send({ month: e.target.value }));
     const orderEl = el.querySelector("#date_format_order");
-    if (orderEl) orderEl.addEventListener("change", (e) => updateFn({ date_format: { ...cfg, order: e.target.value } }));
+    if (orderEl) orderEl.addEventListener("change", (e) => send({ order: e.target.value }));
     const yearEl = el.querySelector("#date_format_year");
-    if (yearEl) yearEl.addEventListener("change", (e) => updateFn({ date_format: { ...cfg, year: e.target.checked } }));
+    if (yearEl) yearEl.addEventListener("change", (e) => send({ year: e.target.checked }));
   }
 
   function renderEventTypeCheckboxes(selectedTypes) {
@@ -2727,7 +2733,7 @@
         </div>
       `;
       this.querySelector("#title").addEventListener("input", (e) => this._update({ title: e.target.value }));
-      this.querySelector("#days_ahead").addEventListener("input", (e) => this._update({ days_ahead: Number(e.target.value) }));
+      this.querySelector("#days_ahead").addEventListener("input", (e) => { const n = parseInt(e.target.value, 10); if (n > 0) this._update({ days_ahead: n }); });
       this.querySelector("#show_icon").addEventListener("change", (e) => this._update({ show_icon: e.target.checked }));
       this.querySelector("#collapsible").addEventListener("change", (e) => this._update({ collapsible: e.target.checked }));
       this.querySelector("#show_parent_phone").addEventListener("change", (e) => this._update({ show_parent_phone: e.target.checked }));
@@ -2994,7 +3000,7 @@
         </div>
       `;
       this.querySelector("#title").addEventListener("input", (e) => this._update({ title: e.target.value }));
-      this.querySelector("#columns").addEventListener("input", (e) => this._update({ columns: Number(e.target.value) }));
+      this.querySelector("#columns").addEventListener("input", (e) => { const n = parseInt(e.target.value, 10); if (n >= 1 && n <= 6) this._update({ columns: n }); });
       this.querySelector("#collapsible").addEventListener("change", (e) => this._update({ collapsible: e.target.checked }));
       this.querySelector("#show_parent_phone").addEventListener("change", (e) => this._update({ show_parent_phone: e.target.checked }));
       bindDateFormatFields(this, this._config, (patch) => this._update(patch));

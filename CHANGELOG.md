@@ -4,6 +4,16 @@ All notable changes to Life Events are documented here. Development happens
 in beta releases (`X.Y.Z-beta.N`) between occasional real releases, where
 this file is consolidated into one summary per real version.
 
+## 1.0.4-beta.1
+
+### Fixed
+- **Date format in the card editors.** Changing a second date option in the same editor
+  session (for example the weekday, then the month) undid the first change. Every option now
+  builds on the previous one.
+- **Titles with a double quote** broke the title field in the card editors.
+- **Number fields in the card editors** no longer save `0` (or an invalid number) while you
+  clear the field to type a new value.
+
 ## 1.0.3
 
 ### Fixed
